@@ -210,6 +210,30 @@
         "/^Dockerfile$/"
       ],
       "matchStrings": [
+        "ENV\\s+KUBECONFORM_VERSION=(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "packageNameTemplate": "yannh/kubeconform",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Dockerfile$/"
+      ],
+      "matchStrings": [
+        "ENV\\s+SHELLCHECK_VERSION=(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "packageNameTemplate": "koalaman/shellcheck",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Dockerfile$/"
+      ],
+      "matchStrings": [
         "ENV\\s+CMCTL_VERSION=(?<currentValue>\\S+)"
       ],
       "datasourceTemplate": "github-releases",

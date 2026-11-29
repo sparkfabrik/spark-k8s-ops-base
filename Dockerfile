@@ -47,7 +47,8 @@ RUN apk --no-cache add vim tmux curl wget less make bash \
     bash-completion util-linux pciutils usbutils coreutils binutils \
     findutils grep gettext docker mandoc ncurses jq bat \
     openssl git unzip mysql-client yq cosign postgresql16-client \
-    mariadb-connector-c just bind-tools su-exec python3 py3-pip
+    mariadb-connector-c just bind-tools su-exec python3 py3-pip py3-yaml && \
+    python3 -c 'import yaml; print("PyYAML", yaml.__version__)'
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -221,6 +222,41 @@ RUN echo "Installing kubent ${KUBENT_VERSION}..." && \
     curl ${CURL_DEFAULT_FLAGS} \
     -sfL https://github.com/doitintl/kube-no-trouble/releases/download/${KUBENT_VERSION}/kubent-${KUBENT_VERSION}-linux-${TARGETARCH}.tar.gz | tar -zxO >/usr/local/bin/kubent && \
     chmod +x /usr/local/bin/kubent
+
+# Kubeconform - Kubernetes manifest validator.
+# https://github.com/yannh/kubeconform/releases
+ENV KUBECONFORM_VERSION=0.8.0
+RUN echo "Installing kubeconform ${KUBECONFORM_VERSION}..." && \
+    mkdir -p /tmp/kubeconform && \
+    cd /tmp/kubeconform && \
+    curl ${CURL_DEFAULT_FLAGS} \
+    -fsSLO "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-${TARGETARCH}.tar.gz" && \
+    curl ${CURL_DEFAULT_FLAGS} \
+    -fsSLO "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/CHECKSUMS" && \
+    grep " kubeconform-linux-${TARGETARCH}.tar.gz$" CHECKSUMS | sha256sum -c - && \
+    tar -xzf "kubeconform-linux-${TARGETARCH}.tar.gz" kubeconform && \
+    mv kubeconform /usr/local/bin/kubeconform && \
+    chmod +x /usr/local/bin/kubeconform && \
+    cd / && \
+    rm -rf /tmp/kubeconform && \
+    kubeconform -v
+
+# ShellCheck - shell script static analysis.
+# https://github.com/koalaman/shellcheck/releases
+ENV SHELLCHECK_VERSION=0.11.0
+RUN case "${TARGETARCH}" in \
+    amd64) SHELLCHECK_ARCH="x86_64" ;; \
+    arm64) SHELLCHECK_ARCH="aarch64" ;; \
+    *) echo "Unsupported architecture: ${TARGETARCH}" && exit 1 ;; \
+    esac && \
+    echo "Installing ShellCheck ${SHELLCHECK_VERSION} for arch ${SHELLCHECK_ARCH}..." && \
+    mkdir -p /tmp/shellcheck && \
+    curl ${CURL_DEFAULT_FLAGS} \
+    -fsSL "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.${SHELLCHECK_ARCH}.tar.gz" | tar -xz -C /tmp/shellcheck && \
+    mv "/tmp/shellcheck/shellcheck-v${SHELLCHECK_VERSION}/shellcheck" /usr/local/bin/shellcheck && \
+    chmod +x /usr/local/bin/shellcheck && \
+    rm -rf /tmp/shellcheck && \
+    shellcheck --version
 
 # Cert Manager CLI - cmctl
 # https://github.com/cert-manager/cmctl/releases
