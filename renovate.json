@@ -234,6 +234,18 @@
         "/^Dockerfile$/"
       ],
       "matchStrings": [
+        "ENV\\s+NETBIRD_VERSION=(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "packageNameTemplate": "netbirdio/netbird",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Dockerfile$/"
+      ],
+      "matchStrings": [
         "ENV\\s+CMCTL_VERSION=(?<currentValue>\\S+)"
       ],
       "datasourceTemplate": "github-releases",

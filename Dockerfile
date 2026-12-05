@@ -47,8 +47,9 @@ RUN apk --no-cache add vim tmux curl wget less make bash \
     bash-completion util-linux pciutils usbutils coreutils binutils \
     findutils grep gettext docker mandoc ncurses jq bat \
     openssl git unzip mysql-client yq cosign postgresql16-client \
-    mariadb-connector-c just bind-tools su-exec python3 py3-pip py3-yaml && \
-    python3 -c 'import yaml; print("PyYAML", yaml.__version__)'
+    mariadb-connector-c just bind-tools su-exec python3 py3-pip py3-yaml socat && \
+    python3 -c 'import yaml; print("PyYAML", yaml.__version__)' && \
+    socat -V | head -2
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -257,6 +258,24 @@ RUN case "${TARGETARCH}" in \
     chmod +x /usr/local/bin/shellcheck && \
     rm -rf /tmp/shellcheck && \
     shellcheck --version
+
+# NetBird client - joins a NetBird network from CI, in userspace (netstack) mode.
+# https://github.com/netbirdio/netbird/releases
+ENV NETBIRD_VERSION=0.84.1
+RUN echo "Installing NetBird ${NETBIRD_VERSION}..." && \
+    mkdir -p /tmp/netbird && \
+    cd /tmp/netbird && \
+    curl ${CURL_DEFAULT_FLAGS} \
+    -fsSLO "https://github.com/netbirdio/netbird/releases/download/v${NETBIRD_VERSION}/netbird_${NETBIRD_VERSION}_linux_${TARGETARCH}.tar.gz" && \
+    curl ${CURL_DEFAULT_FLAGS} \
+    -fsSLO "https://github.com/netbirdio/netbird/releases/download/v${NETBIRD_VERSION}/netbird_${NETBIRD_VERSION}_checksums.txt" && \
+    grep " netbird_${NETBIRD_VERSION}_linux_${TARGETARCH}.tar.gz$" "netbird_${NETBIRD_VERSION}_checksums.txt" | sha256sum -c - && \
+    tar -xzf "netbird_${NETBIRD_VERSION}_linux_${TARGETARCH}.tar.gz" netbird && \
+    mv netbird /usr/local/bin/netbird && \
+    chmod +x /usr/local/bin/netbird && \
+    cd / && \
+    rm -rf /tmp/netbird && \
+    netbird version
 
 # Cert Manager CLI - cmctl
 # https://github.com/cert-manager/cmctl/releases
